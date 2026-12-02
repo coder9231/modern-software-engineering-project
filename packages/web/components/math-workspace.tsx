@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   ArrowRight,
   BookOpen,
+  ChartColumn,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -26,7 +27,11 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import './math-statistics.css';
+import MathStatistics from './math-statistics';
 import MathOCRPanel from './math-ocr-panel';
+import MathStepExplanation from './math-step-explanation';
+import type { CalculationExplanation } from '@se-lab/core/math';
 import { readWorksheetStream } from '../lib/math-stream-client';
 import {
   CHALLENGE_STORAGE_KEY,
@@ -103,8 +108,8 @@ type Attempt = {
   seed: string;
   options: Options;
 };
-type Section = 'practice' | 'history' | 'mistakes' | '24' | 'ocr';
-type Evaluation = { expression: string; answer: string; rpn: string[] };
+type Section = 'practice' | 'history' | 'mistakes' | '24' | 'ocr' | 'statistics';
+type Evaluation = CalculationExplanation;
 const initialOptions: Options = {
   count: 20,
   min: 0,
@@ -233,7 +238,7 @@ function PracticeQuestion({
   busy: boolean;
   showAnswers: boolean;
   onAnswer: (value: string) => void;
-  explain: (expression: string) => void;
+  explain: (expression: string, kind: 'normal' | 'remainder') => void;
   language: Language;
 }) {
   const t = (zh: string, en: string) => (language === 'zh' ? zh : en);
@@ -291,9 +296,9 @@ function PracticeQuestion({
           <span>{question.kind === 'remainder' ? t('求商与余数', 'Quotient & remainder') : ''}</span>
         )}
         <button
-          onClick={() => explain(question.expression)}
-          disabled={!!busy || question.kind === 'remainder'}
-          title={t('查看逆波兰表达式与计算结果', 'View reverse Polish notation and result')}
+          onClick={() => explain(question.expression, question.kind)}
+          disabled={!!busy}
+          title={t('查看提示与分步计算', 'View hints and calculation steps')}
         >
           {t('解析', 'Explain')}
           <ChevronRight size={12} />
@@ -404,6 +409,8 @@ export default function MathWorkspace() {
   const printTimerRef = useRef<number | null>(null);
   const requestRef = useRef<AbortController | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
+  const modalRef = useRef<HTMLElement>(null);
+  const explanationTriggerRef = useRef<HTMLElement | null>(null);
   const t = (zh: string, en: string) => (language === 'zh' ? zh : en);
   const remainder = options.divisionMode === 'remainder';
   const maximum = config?.limits.maxQuestions || 10000;
@@ -493,13 +500,23 @@ export default function MathWorkspace() {
 
   useEffect(() => {
     if (!evaluation) return;
-    const previousFocus = document.activeElement;
+    const previousFocus = explanationTriggerRef.current ?? document.activeElement;
     const frame = requestAnimationFrame(() => modalCloseRef.current?.focus());
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setEvaluation(null);
       if (event.key === 'Tab') {
-        event.preventDefault();
-        modalCloseRef.current?.focus();
+        const focusable = Array.from(
+          modalRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), summary') ?? [],
+        );
+        const first = focusable[0],
+          last = focusable.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -735,11 +752,15 @@ export default function MathWorkspace() {
     setNotice(null);
   }
 
-  async function explain(expression: string) {
-    const data = await request<{ answer: string; rpn: string[] }>('evaluate', '/api/math/evaluate', {
+  async function explain(expression: string, kind: 'normal' | 'remainder') {
+    explanationTriggerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const data = await request<CalculationExplanation>('evaluate', '/api/math/evaluate', {
       expression,
+      steps: true,
+      kind,
     });
-    if (data) setEvaluation({ expression, answer: data.answer, rpn: data.rpn });
+    if (data) setEvaluation(data);
   }
 
   function printWorksheet(mode: 'questions' | 'answers' = 'questions') {
@@ -814,6 +835,7 @@ export default function MathWorkspace() {
 
   const tabs = [
     { id: 'practice' as Section, label: t('出题与练习', 'Generate & practice'), icon: ListChecks },
+    { id: 'statistics' as Section, label: t('数据统计练习', 'Statistics practice'), icon: ChartColumn },
     { id: 'mistakes' as Section, label: t('错题本', 'Review book'), icon: BookOpen },
     { id: 'history' as Section, label: t('练习记录', 'History'), icon: History },
     { id: '24' as Section, label: t('24 点挑战', '24 challenge'), icon: Shuffle },
@@ -2161,11 +2183,15 @@ export default function MathWorkspace() {
         </section>
       )}
 
+      <div hidden={section !== 'statistics'}>
+        <MathStatistics language={language} />
+      </div>
       {section === 'ocr' && <MathOCRPanel language={language} />}
       {evaluation && (
         <div className="math-modal-backdrop" onClick={() => setEvaluation(null)}>
           <section
             className="math-modal"
+            ref={modalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="math-evaluation-title"
@@ -2183,17 +2209,8 @@ export default function MathWorkspace() {
                 <X size={19} />
               </button>
             </div>
-            <div className="math-evaluation-expression">
-              {displayExpression(evaluation.expression)} = <b>{evaluation.answer}</b>
-            </div>
-            <h3>{t('逆波兰表达式 RPN', 'Reverse Polish notation')}</h3>
-            <code>{evaluation.rpn.join(' ')}</code>
-            <p>
-              {t(
-                '依次读取数字并入栈，遇到运算符时取出操作数计算，再把结果压回栈。括号与优先级已在转换阶段处理。',
-                'Read each number onto a stack. For each operator, pop its operands, calculate, then push the result. Parentheses and precedence were resolved during conversion.',
-              )}
-            </p>
+            <div className="math-evaluation-expression">{displayExpression(evaluation.expression)}</div>
+            <MathStepExplanation key={evaluation.expression} explanation={evaluation} language={language} />
           </section>
         </div>
       )}
