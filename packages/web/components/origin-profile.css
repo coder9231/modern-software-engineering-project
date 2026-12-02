@@ -312,89 +312,89 @@
   }
 }
 
-/* Keep the creator pages in the same palette as the spatial opening. */
 @media screen {
   .in-workspace .origin-profile {
-    color: var(--work-text);
+    color: var(--text-primary);
   }
   .in-workspace .origin-hero {
-    border-color: var(--work-border);
+    border-color: var(--border-subtle);
     background:
-      radial-gradient(ellipse at 15% 25%, #7c478b24, transparent 60%),
-      radial-gradient(ellipse at 95% 100%, #e8957020, transparent 65%), var(--work-panel);
+      radial-gradient(ellipse at 15% 25%, var(--surface-elevated), transparent 60%),
+      radial-gradient(ellipse at 95% 100%, var(--surface-canvas), transparent 65%), var(--surface-panel);
   }
   .in-workspace .origin-sculpture-grid {
     background-image:
-      linear-gradient(#bd88da3d 1px, transparent 1px), linear-gradient(90deg, #bd88da3d 1px, transparent 1px);
+      linear-gradient(var(--border-subtle) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
   }
   .in-workspace .origin-cube {
-    color: var(--work-accent);
+    color: var(--accent-secondary);
   }
   .in-workspace .origin-cube i {
-    border-color: #bf93d7;
-    background: #ad83c72b;
-    box-shadow: inset 0 0 24px #c093df24;
+    border-color: var(--accent-secondary);
+    background: color-mix(in srgb, var(--accent-secondary) 10%, transparent);
+    box-shadow: inset 0 0 24px color-mix(in srgb, var(--accent-secondary) 16%, transparent);
   }
   .in-workspace .origin-cube i:nth-child(3) {
-    background: #e6b1a438;
+    background: color-mix(in srgb, var(--accent-secondary) 20%, transparent);
   }
   .in-workspace .origin-sculpture > span,
   .in-workspace .origin-kicker,
   .in-workspace .origin-section-title span,
   .in-workspace .origin-work small {
-    color: var(--work-dim);
+    color: var(--text-dim);
   }
   .in-workspace .origin-hero h1,
   .in-workspace .origin-identity h2,
   .in-workspace .origin-section-title h2,
   .in-workspace .origin-work h3,
   .in-workspace .origin-journal h2 {
-    color: var(--work-text);
+    color: var(--text-primary);
   }
   .in-workspace .origin-avatar {
-    background: var(--work-panel-muted);
-    color: var(--work-accent);
-    border: 1px solid var(--work-border);
+    background: var(--surface-elevated);
+    color: var(--accent-secondary);
+    border: 1px solid var(--border-subtle);
   }
   .in-workspace .origin-identity p,
   .in-workspace .origin-bio,
   .in-workspace .origin-section-title p,
   .in-workspace .origin-work p,
   .in-workspace .origin-journal p {
-    color: var(--work-muted);
+    color: var(--text-muted);
   }
   .in-workspace .origin-link,
   .in-workspace .origin-work-action,
   .in-workspace .origin-journal > a {
-    color: var(--work-accent);
+    color: var(--accent-secondary);
   }
   .in-workspace .origin-link:hover,
   .in-workspace .origin-journal > a:hover {
-    color: var(--work-text);
+    color: var(--text-primary);
   }
   .in-workspace .origin-work {
-    color: var(--work-text);
-    border-color: var(--work-border);
-    background: var(--work-panel);
+    color: var(--text-primary);
+    border-color: var(--border-subtle);
+    background: var(--surface-panel);
   }
   .in-workspace .origin-work:hover {
-    border-color: #9972ad;
-    background: var(--work-panel-muted);
+    border-color: var(--accent-secondary);
+    background: var(--surface-elevated);
   }
   .in-workspace .origin-work-symbol {
-    color: var(--work-accent);
-    background: #d99c7f17;
+    color: var(--accent-secondary);
+    background: var(--surface-elevated);
   }
   .in-workspace .origin-work-symbol.gold {
-    color: var(--work-warning);
-    background: #d0a46c1a;
+    color: var(--status-warning);
+    background: color-mix(in srgb, var(--status-warning) 9%, var(--surface-panel));
   }
   .in-workspace .origin-work-symbol.violet {
-    color: var(--work-violet);
-    background: #ba8ae51c;
+    color: var(--accent-secondary);
+    background: var(--surface-elevated);
   }
   .in-workspace .origin-journal {
-    border-color: var(--work-border);
-    background: linear-gradient(110deg, #4d32502b, transparent 75%), var(--work-panel);
+    border-color: var(--border-subtle);
+    background: linear-gradient(110deg, var(--surface-elevated), transparent 75%), var(--surface-panel);
   }
 }

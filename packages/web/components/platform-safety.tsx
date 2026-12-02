@@ -1,5 +1,15 @@
 'use client';
-import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
+import {
+  Component,
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ErrorInfo,
+  type ReactNode,
+} from 'react';
 import './platform-safety.css';
 
 export class PlatformBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -23,7 +33,19 @@ export class PlatformBoundary extends Component<{ children: ReactNode }, { faile
   }
 }
 
-export default function PlatformPreferences() {
+const Preferences = createContext<{
+  ready: boolean;
+  contrast: boolean;
+  still: boolean;
+  update: (kind: 'contrast' | 'motion') => void;
+} | null>(null);
+export function usePlatformPreferences() {
+  const preferences = useContext(Preferences);
+  if (!preferences) throw new Error('Platform preferences provider is missing');
+  return preferences;
+}
+export function PreferencesProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
   const [contrast, setContrast] = useState(false);
   const [still, setStill] = useState(false);
   useEffect(() => {
@@ -41,6 +63,7 @@ export default function PlatformPreferences() {
         (device.hardwareConcurrency > 0 && device.hardwareConcurrency <= 2) ||
         (device.deviceMemory !== undefined && device.deviceMemory <= 2);
       const pause = storedMotion === 'still' || (storedMotion !== 'full' && limited);
+      setReady(true);
       setContrast(storedContrast);
       setStill(pause);
       document.documentElement.dataset.contrast = storedContrast ? 'high' : 'normal';
@@ -67,23 +90,75 @@ export default function PlatformPreferences() {
       }
     }
   }
+  return <Preferences.Provider value={{ ready, contrast, still, update }}>{children}</Preferences.Provider>;
+}
+
+export default function PlatformPreferences({ onReplayIntro }: { onReplayIntro?: () => void }) {
+  const { contrast, still, update } = usePlatformPreferences();
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const summaryRef = useRef<HTMLElement>(null);
+  const panelId = useId();
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      const details = detailsRef.current;
+      if (details?.open && event.target instanceof Node && !details.contains(event.target))
+        details.open = false;
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      const details = detailsRef.current;
+      if (event.key !== 'Escape' || !details?.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      details.open = false;
+      summaryRef.current?.focus();
+    }
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
   return (
     <aside className="platform-preferences" aria-label="显示设置">
-      <details>
-        <summary aria-label="显示设置">
-          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M3 5h14M3 10h14M3 15h14M7 3v4m6 1v4m-6 1v4" stroke="currentColor" strokeWidth="1.5" />
+      <details ref={detailsRef}>
+        <summary ref={summaryRef} aria-label="显示设置" title="显示设置" aria-controls={panelId}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="m9.4 3-.5 2a7.3 7.3 0 0 0-1.6.9l-2-.6-2.1 3.6 1.5 1.4a8.3 8.3 0 0 0 0 1.8l-1.5 1.4 2.1 3.6 2-.6a7.3 7.3 0 0 0 1.6.9l.5 2h4.2l.5-2a7.3 7.3 0 0 0 1.6-.9l2 .6 2.1-3.6-1.5-1.4a8.3 8.3 0 0 0 0-1.8l1.5-1.4-2.1-3.6-2 .6a7.3 7.3 0 0 0-1.6-.9l-.5-2H9.4Z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+              transform="translate(.5 1)"
+            />
+            <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.5" />
           </svg>
-          <span>显示设置</span>
         </summary>
-        <div>
-          <button aria-pressed={contrast} onClick={() => update('contrast')}>
+        <div id={panelId} className="platform-preferences-panel" role="group" aria-label="外观与体验">
+          <h2>外观与体验</h2>
+          <button type="button" aria-pressed={contrast} onClick={() => update('contrast')}>
             高对比度{contrast ? '：开' : '：关'}
           </button>
-          <button aria-pressed={still} onClick={() => update('motion')}>
+          <button type="button" aria-pressed={still} onClick={() => update('motion')}>
             静态画面{still ? '：开' : '：关'}
           </button>
           <p>系统减少动态效果设置始终优先。低性能设备默认使用静态画面。</p>
+          {onReplayIntro && (
+            <button
+              type="button"
+              className="platform-preferences-replay"
+              onClick={() => {
+                if (detailsRef.current) detailsRef.current.open = false;
+                summaryRef.current?.focus({ preventScroll: true });
+                onReplayIntro();
+              }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m9 6 9 6-9 6V6Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              </svg>
+              重播开场
+            </button>
+          )}
         </div>
       </details>
     </aside>

@@ -283,75 +283,17 @@
   letter-spacing: 1.2px;
   margin-top: 9px;
 }
-.space-hub-readout {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-top: 23px;
-  padding: 22px 18px 5px;
-  border-top: 1px solid #8d729732;
-  animation: hub-fade-up 1s 2.6s both;
-}
-.space-hub-readout-symbol {
-  display: grid;
-  place-items: center;
-  width: 43px;
-  height: 43px;
-  flex-shrink: 0;
-  border: 1px solid #a483ad4a;
-  border-radius: 10px;
-  background: #35263944;
-  color: var(--hub-accent);
-  transform: rotate(-5deg);
-}
-.space-hub-readout > div:nth-child(2) {
-  min-width: 125px;
-}
-.space-hub-readout > div > p {
-  color: #b5a1be;
-  font:
-    8px ui-monospace,
-    monospace;
-  letter-spacing: 1.5px;
-  margin-bottom: 7px;
-}
 .space-hub h2 {
   color: #e4d6e8;
   font-size: 17px;
   font-weight: 500;
-}
-.space-hub-description {
-  color: #b6a3c0;
-  font-size: 12px;
-  line-height: 1.9;
-  max-width: 560px;
-}
-.space-hub-readout > button {
-  display: flex;
-  gap: 19px;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 10px 16px;
-  margin-left: auto;
-  border: 1px solid #c097ae57;
-  background: #efb5950a;
-  color: #ebc0b4;
-  border-radius: 7px;
-  white-space: nowrap;
-  font-size: 12px;
-}
-.space-hub-readout > button:hover {
-  background: #e9a99318;
-  border-color: #d6a2bb;
 }
 .space-hub :is(button, a):focus-visible {
   outline: 2px solid #ffd0b8;
   outline-offset: 5px;
 }
 .space-hub-node:focus-visible,
-.space-hub-invitation:focus-visible,
-.space-hub-readout:focus-within {
+.space-hub-invitation:focus-visible {
   animation: none;
   opacity: 1;
   transform: none;
@@ -360,7 +302,6 @@
   transform: scale(1.12);
   opacity: 0;
 }
-.space-hub--leaving .space-hub-readout,
 .space-hub--leaving .space-hub-dock {
   pointer-events: none;
 }
@@ -377,8 +318,7 @@
 .space-hub[data-paused='true'] *::after {
   animation-play-state: paused !important;
 }
-.space-hub[data-motion='off']
-  :is(.space-hub-hero, .space-hub-invitation, .space-hub-node, .space-hub-readout) {
+.space-hub[data-motion='off'] :is(.space-hub-hero, .space-hub-invitation, .space-hub-node) {
   animation: none;
   opacity: 1;
   transform: none;
@@ -418,13 +358,6 @@
   }
   .space-hub-node.is-selected::before {
     left: 12px;
-  }
-  .space-hub-description {
-    max-width: 440px;
-  }
-  .space-hub-readout {
-    gap: 13px;
-    padding-inline: 10px;
   }
 }
 @media (max-width: 760px) {
@@ -513,24 +446,6 @@
   .space-hub-node-english {
     font-size: 7px;
     letter-spacing: 0.7px;
-  }
-  .space-hub-readout {
-    flex-wrap: wrap;
-    margin-top: 17px;
-    padding-top: 20px;
-    gap: 12px;
-  }
-  .space-hub-readout > div:nth-child(2) {
-    flex: 1;
-  }
-  .space-hub-description {
-    flex-basis: 100%;
-    font-size: 12px;
-  }
-  .space-hub-readout > button {
-    margin-left: 0;
-    width: 100%;
-    margin-top: 3px;
   }
 }
 @media (max-width: 440px) {

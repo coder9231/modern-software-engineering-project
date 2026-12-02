@@ -1,5 +1,6 @@
 'use client';
 
+import { createRouteDraft } from '../lib/use-route-draft';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowRight,
@@ -44,7 +45,9 @@ import {
   type ChallengeRecord,
   type Mistake,
 } from '@se-lab/core/learning';
+import { gradeWorksheet } from '@se-lab/core/math';
 import './math-workspace.css';
+import styles from './math-practice.module.css';
 
 type Language = 'zh' | 'en';
 type Options = {
@@ -212,21 +215,155 @@ async function api<T>(url: string, body: unknown, signal: AbortSignal): Promise<
   return data as T;
 }
 
-export default function MathWorkspace({ active = true }: { active?: boolean }) {
-  const [language, setLanguage] = useState<Language>('zh');
-  const [section, setSection] = useState<Section>('practice');
-  const [options, setOptions] = useState<Options>({ ...initialOptions });
+function PracticeQuestion({
+  question,
+  number,
+  answer,
+  result,
+  busy,
+  showAnswers,
+  onAnswer,
+  explain,
+  language,
+}: {
+  question: Question;
+  number: number;
+  answer: string;
+  result?: Grade['results'][number];
+  busy: boolean;
+  showAnswers: boolean;
+  onAnswer: (value: string) => void;
+  explain: (expression: string) => void;
+  language: Language;
+}) {
+  const t = (zh: string, en: string) => (language === 'zh' ? zh : en);
+  const [checked, setChecked] = useState<Grade['results'][number] | null>(null);
+  const feedback = result ?? (checked?.submitted === answer.trim() ? checked : null);
+  return (
+    <div
+      className={`math-question ${feedback ? (feedback.correct ? 'is-correct' : 'is-wrong') : ''}`}
+      data-feedback={feedback ? (feedback.correct ? 'correct' : 'review') : undefined}
+    >
+      <div className="math-question-top">
+        <span>{String(number).padStart(2, '0')}</span>
+        <span aria-live="polite" id={`feedback-${question.id}`}>
+          {feedback && (
+            <span className="math-result-tag">
+              {feedback.correct ? <Check size={13} /> : <X size={13} />}
+              {feedback.correct
+                ? t('正确', 'Correct')
+                : answer.trim()
+                  ? t('待订正', 'Review')
+                  : t('未作答', 'Not answered')}
+            </span>
+          )}
+        </span>
+      </div>
+      <label htmlFor={`answer-${question.id}`} className="math-expression">
+        {displayExpression(question.expression)} <span>=</span>
+      </label>
+      <input
+        id={`answer-${question.id}`}
+        aria-label={t(`第 ${number} 题答案`, `Answer ${number}`)}
+        autoComplete="off"
+        spellCheck={false}
+        value={answer}
+        maxLength={100}
+        disabled={busy || !!result}
+        aria-describedby={'feedback-' + question.id}
+        onBlur={(event) => {
+          const submitted = event.currentTarget.value.trim();
+          if (submitted && !result)
+            setChecked(gradeWorksheet({ questions: [question], answers: [submitted] }).results[0]);
+        }}
+        onChange={(event) => {
+          setChecked(null);
+          onAnswer(event.currentTarget.value);
+        }}
+        placeholder={question.kind === 'remainder' ? '3 r 1' : t('输入答案', 'Your answer')}
+      />
+      <div className="math-question-bottom">
+        {showAnswers || (result && !result.correct) ? (
+          <span>
+            {t('答案', 'Answer')}: <b>{result?.expected ?? question.answer}</b>
+          </span>
+        ) : (
+          <span>{question.kind === 'remainder' ? t('求商与余数', 'Quotient & remainder') : ''}</span>
+        )}
+        <button
+          onClick={() => explain(question.expression)}
+          disabled={!!busy || question.kind === 'remainder'}
+          title={t('查看逆波兰表达式与计算结果', 'View reverse Polish notation and result')}
+        >
+          {t('解析', 'Explain')}
+          <ChevronRight size={12} />
+        </button>
+      </div>
+      {result?.message && !result.correct && (
+        <p className="math-answer-note">{localizedMessage(result.message, language)}</p>
+      )}
+    </div>
+  );
+}
+
+const useMathDraft = createRouteDraft({
+  language: 'zh' as Language,
+  section: 'practice' as Section,
+  options: { ...initialOptions } as Options,
+  worksheet: null as Worksheet | null,
+  answers: {} as Record<string, string>,
+  grade: null as Grade | null,
+  startedAt: null as number | null,
+  elapsed: 0,
+  page: 1,
+  onlyWrong: false,
+  showAnswers: false,
+  mistakeOperator: 'all',
+  mistakeDifficulty: 'all',
+  mistakeStatus: 'pending',
+  mistakePage: 1,
+  selectedMistakes: new Set() as Set<string>,
+  selectedPreset: '',
+  printAnswers: false,
+  printColumns: 3,
+  printGap: 22,
+  paperTitle: '',
+  paperClass: '',
+  paperFooter: '',
+  cards: [] as number[],
+  cardSeed: '',
+  cardExpression: '',
+  cardResult: null as {
+    correct: boolean;
+    answer: string;
+    message: string;
+    rpn?: string[];
+  } | null,
+  hint: '',
+  challengeLevel: 1,
+  cardStartedAt: null as number | null,
+  cardElapsed: 0,
+  cardRoundDone: false,
+  cardAssisted: false,
+});
+
+let optionsCustomized = false;
+
+export default function MathWorkspace() {
+  const [language, setLanguage] = useMathDraft('language');
+  const [section, setSection] = useMathDraft('section');
+  const [options, setOptions] = useMathDraft('options');
   const [config, setConfig] = useState<Config | null>(null);
   const [configError, setConfigError] = useState(false);
   const [configRetry, setConfigRetry] = useState(0);
-  const [worksheet, setWorksheet] = useState<Worksheet | null>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [grade, setGrade] = useState<Grade | null>(null);
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [elapsed, setElapsed] = useState(0);
-  const [page, setPage] = useState(1);
-  const [onlyWrong, setOnlyWrong] = useState(false);
-  const [showAnswers, setShowAnswers] = useState(false);
+  const [worksheet, setWorksheet] = useMathDraft('worksheet');
+  const [answers, setAnswers] = useMathDraft('answers');
+  const [grade, setGrade] = useMathDraft('grade');
+  const [startedAt, setStartedAt] = useMathDraft('startedAt');
+  const [elapsed, setElapsed] = useMathDraft('elapsed');
+  const [page, setPage] = useMathDraft('page');
+  const [onlyWrong, setOnlyWrong] = useMathDraft('onlyWrong');
+  const [showAnswers, setShowAnswers] = useMathDraft('showAnswers');
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [busy, setBusy] = useState('');
   const [generationProgress, setGenerationProgress] = useState<{
@@ -238,41 +375,35 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
   const [notice, setNotice] = useState<{ zh: string; en: string } | null>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [mistakes, setMistakes] = useState<Mistake[]>([]);
-  const [mistakeOperator, setMistakeOperator] = useState('all');
-  const [mistakeDifficulty, setMistakeDifficulty] = useState('all');
-  const [mistakeStatus, setMistakeStatus] = useState('pending');
-  const [mistakePage, setMistakePage] = useState(1);
-  const [selectedMistakes, setSelectedMistakes] = useState<Set<string>>(new Set());
-  const [selectedPreset, setSelectedPreset] = useState('');
+  const [mistakeOperator, setMistakeOperator] = useMathDraft('mistakeOperator');
+  const [mistakeDifficulty, setMistakeDifficulty] = useMathDraft('mistakeDifficulty');
+  const [mistakeStatus, setMistakeStatus] = useMathDraft('mistakeStatus');
+  const [mistakePage, setMistakePage] = useMathDraft('mistakePage');
+  const [selectedMistakes, setSelectedMistakes] = useMathDraft('selectedMistakes');
+  const [selectedPreset, setSelectedPreset] = useMathDraft('selectedPreset');
   const [storageWarning, setStorageWarning] = useState(false);
-  const [printAnswers, setPrintAnswers] = useState(false);
-  const [printColumns, setPrintColumns] = useState(3);
-  const [printGap, setPrintGap] = useState(22);
+  const [printAnswers, setPrintAnswers] = useMathDraft('printAnswers');
+  const [printColumns, setPrintColumns] = useMathDraft('printColumns');
+  const [printGap, setPrintGap] = useMathDraft('printGap');
   const [printing, setPrinting] = useState(false);
   const [printMode, setPrintMode] = useState<'questions' | 'answers'>('questions');
-  const [paperTitle, setPaperTitle] = useState('');
-  const [paperClass, setPaperClass] = useState('');
-  const [paperFooter, setPaperFooter] = useState('');
-  const [cards, setCards] = useState<number[]>([]);
-  const [cardSeed, setCardSeed] = useState('');
-  const [cardExpression, setCardExpression] = useState('');
-  const [cardResult, setCardResult] = useState<{
-    correct: boolean;
-    answer: string;
-    message: string;
-    rpn?: string[];
-  } | null>(null);
-  const [hint, setHint] = useState('');
-  const [challengeLevel, setChallengeLevel] = useState(1);
-  const [cardStartedAt, setCardStartedAt] = useState<number | null>(null);
-  const [cardElapsed, setCardElapsed] = useState(0);
-  const [cardRoundDone, setCardRoundDone] = useState(false);
-  const [cardAssisted, setCardAssisted] = useState(false);
+  const [paperTitle, setPaperTitle] = useMathDraft('paperTitle');
+  const [paperClass, setPaperClass] = useMathDraft('paperClass');
+  const [paperFooter, setPaperFooter] = useMathDraft('paperFooter');
+  const [cards, setCards] = useMathDraft('cards');
+  const [cardSeed, setCardSeed] = useMathDraft('cardSeed');
+  const [cardExpression, setCardExpression] = useMathDraft('cardExpression');
+  const [cardResult, setCardResult] = useMathDraft('cardResult');
+  const [hint, setHint] = useMathDraft('hint');
+  const [challengeLevel, setChallengeLevel] = useMathDraft('challengeLevel');
+  const [cardStartedAt, setCardStartedAt] = useMathDraft('cardStartedAt');
+  const [cardElapsed, setCardElapsed] = useMathDraft('cardElapsed');
+  const [cardRoundDone, setCardRoundDone] = useMathDraft('cardRoundDone');
+  const [cardAssisted, setCardAssisted] = useMathDraft('cardAssisted');
   const [challengeRecords, setChallengeRecords] = useState<ChallengeRecord[]>([]);
   const printTimerRef = useRef<number | null>(null);
   const requestRef = useRef<AbortController | null>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
-  const touchedOptions = useRef(false);
   const t = (zh: string, en: string) => (language === 'zh' ? zh : en);
   const remainder = options.divisionMode === 'remainder';
   const maximum = config?.limits.maxQuestions || 10000;
@@ -287,13 +418,13 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
         const data = (await response.json()) as Config;
         setConfig(data);
         setConfigError(false);
-        if (!touchedOptions.current) setOptions({ ...initialOptions, ...data.defaults });
+        if (!optionsCustomized) setOptions({ ...initialOptions, ...data.defaults });
       })
       .catch((failure) => {
         if (failure.name !== 'AbortError') setConfigError(true);
       });
     return () => controller.abort();
-  }, [configRetry]);
+  }, [configRetry, setOptions]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -348,7 +479,7 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
     if (!startedAt || grade) return;
     const interval = window.setInterval(() => setElapsed(Date.now() - startedAt), 1000);
     return () => window.clearInterval(interval);
-  }, [startedAt, grade]);
+  }, [startedAt, grade, setElapsed]);
 
   useEffect(() => {
     if (cardStartedAt === null || cardRoundDone) return;
@@ -358,10 +489,10 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
       if (duration >= cardLimit) setCardRoundDone(true);
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [cardStartedAt, cardRoundDone, cardLimit]);
+  }, [cardStartedAt, cardRoundDone, cardLimit, setCardElapsed, setCardRoundDone]);
 
   useEffect(() => {
-    if (!evaluation || !active) return;
+    if (!evaluation) return;
     const previousFocus = document.activeElement;
     const frame = requestAnimationFrame(() => modalCloseRef.current?.focus());
     const onKeyDown = (event: KeyboardEvent) => {
@@ -377,7 +508,7 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
       document.removeEventListener('keydown', onKeyDown);
       if (previousFocus instanceof HTMLElement) previousFocus.focus();
     };
-  }, [evaluation, active]);
+  }, [evaluation]);
 
   const resultMap = useMemo(() => new Map(grade?.results.map((item) => [item.id, item]) || []), [grade]);
   const questionList = useMemo(
@@ -390,7 +521,7 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
   const pages = Math.max(1, Math.ceil(questionList.length / pageSize));
   const currentPage = Math.min(page, pages);
   const visibleQuestions = questionList.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const answered = Object.values(answers).filter((answer) => answer.trim()).length;
+  const answered = useMemo(() => Object.values(answers).filter((answer) => answer.trim()).length, [answers]);
   const filteredMistakes = useMemo(
     () =>
       filterMistakes(mistakes, {
@@ -408,7 +539,7 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
   );
 
   function changeOptions(update: Partial<Options>) {
-    touchedOptions.current = true;
+    optionsCustomized = true;
     setSelectedPreset('');
     setOptions((previous) => ({ ...previous, ...update }));
   }
@@ -690,7 +821,7 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
   ];
 
   return (
-    <div className="math-workspace" hidden={!active} lang={language === 'zh' ? 'zh-CN' : 'en'}>
+    <div className="math-workspace" lang={language === 'zh' ? 'zh-CN' : 'en'}>
       <div className="math-heading">
         <div>
           <div className="math-eyebrow">LEARN · PRACTICE · UNDERSTAND</div>
@@ -1094,7 +1225,7 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
               </p>
             </section>
 
-            <section className="math-practice-area">
+            <section className={worksheet ? 'math-practice-area ' + styles.sheet : 'math-practice-area'}>
               <div className="math-practice-heading">
                 <div>
                   <span className="math-kicker">YOUR PRACTICE SPACE</span>
@@ -1119,20 +1250,32 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
               {worksheet ? (
                 <>
                   <div className="math-session-bar">
-                    <span>
-                      <b>{worksheet.questions.length.toLocaleString()}</b>{' '}
-                      {t('道不重复题目', 'unique questions')}
-                    </span>
-                    <span>
-                      {t('已作答', 'Answered')} <b>{answered}</b> / {worksheet.questions.length}
-                    </span>
+                    <div className={styles.progress}>
+                      <label htmlFor="worksheet-progress">
+                        {t('已完成', 'Answered')}{' '}
+                        <b>
+                          {answered} / {worksheet.questions.length}
+                        </b>{' '}
+                        {t('题', 'questions')}
+                      </label>
+                      <progress
+                        id="worksheet-progress"
+                        aria-label={t('作答进度', 'Answer progress')}
+                        value={answered}
+                        max={worksheet.questions.length}
+                      />
+                    </div>
                     <button className="math-inline" onClick={restart} disabled={!!busy}>
                       <RotateCcw size={14} />
                       {t('重做此卷', 'Start over')}
                     </button>
                   </div>
                   {grade && (
-                    <div className="math-grade-summary" aria-live="polite">
+                    <div
+                      className="math-grade-summary"
+                      role="status"
+                      data-outcome={grade.correct === grade.total ? 'success' : 'review'}
+                    >
                       <div
                         className="math-score-ring"
                         style={
@@ -1147,7 +1290,11 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
                         </strong>
                       </div>
                       <div>
-                        <span>{t('本次准确率', 'This attempt')}</span>
+                        <span className={styles.badge}>
+                          {grade.correct === grade.total
+                            ? t('全部正确', 'All correct')
+                            : t('批改完成', 'Graded')}
+                        </span>
                         <h3>
                           {t(
                             `答对 ${grade.correct} / ${grade.total} 道`,
@@ -1161,7 +1308,7 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
                           )}
                         </p>
                       </div>
-                      <Check size={27} />
+                      {grade.correct === grade.total ? <Check size={27} /> : <BookOpen size={27} />}
                     </div>
                   )}
                   <div className="math-worksheet-toolbar">
@@ -1192,69 +1339,22 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
                     </span>
                   </div>
                   <div className="math-question-grid">
-                    {visibleQuestions.map((question) => {
-                      const result = resultMap.get(question.id);
-                      const originalIndex = worksheet.questions.indexOf(question);
-                      return (
-                        <div
-                          className={`math-question ${result ? (result.correct ? 'is-correct' : 'is-wrong') : ''}`}
-                          key={question.id}
-                        >
-                          <div className="math-question-top">
-                            <span>{String(originalIndex + 1).padStart(2, '0')}</span>
-                            {result && (
-                              <span className="math-result-tag">
-                                {result.correct ? <Check size={13} /> : <X size={13} />}
-                                {result.correct ? t('正确', 'Correct') : t('待订正', 'Review')}
-                              </span>
-                            )}
-                          </div>
-                          <label htmlFor={`answer-${question.id}`} className="math-expression">
-                            {displayExpression(question.expression)} <span>=</span>
-                          </label>
-                          <input
-                            id={`answer-${question.id}`}
-                            aria-label={t(`第 ${originalIndex + 1} 题答案`, `Answer ${originalIndex + 1}`)}
-                            autoComplete="off"
-                            spellCheck={false}
-                            value={answers[question.id] || ''}
-                            maxLength={100}
-                            disabled={!!busy || !!grade}
-                            onChange={(event) =>
-                              setAnswers((previous) => ({ ...previous, [question.id]: event.target.value }))
-                            }
-                            placeholder={
-                              question.kind === 'remainder' ? '3 r 1' : t('输入答案', 'Your answer')
-                            }
-                          />
-                          <div className="math-question-bottom">
-                            {showAnswers || (result && !result.correct) ? (
-                              <span>
-                                {t('答案', 'Answer')}: <b>{result?.expected ?? question.answer}</b>
-                              </span>
-                            ) : (
-                              <span>
-                                {question.kind === 'remainder' ? t('求商与余数', 'Quotient & remainder') : ''}
-                              </span>
-                            )}
-                            <button
-                              onClick={() => explain(question.expression)}
-                              disabled={!!busy || question.kind === 'remainder'}
-                              title={t(
-                                '查看逆波兰表达式与计算结果',
-                                'View reverse Polish notation and result',
-                              )}
-                            >
-                              {t('解析', 'Explain')}
-                              <ChevronRight size={12} />
-                            </button>
-                          </div>
-                          {result?.message && !result.correct && (
-                            <p className="math-answer-note">{localizedMessage(result.message, language)}</p>
-                          )}
-                        </div>
-                      );
-                    })}
+                    {visibleQuestions.map((question) => (
+                      <PracticeQuestion
+                        key={worksheet.seed + ':' + question.id}
+                        question={question}
+                        number={worksheet.questions.indexOf(question) + 1}
+                        answer={answers[question.id] || ''}
+                        result={resultMap.get(question.id)}
+                        busy={!!busy}
+                        showAnswers={showAnswers}
+                        onAnswer={(value) =>
+                          setAnswers((previous) => ({ ...previous, [question.id]: value }))
+                        }
+                        explain={explain}
+                        language={language}
+                      />
+                    ))}
                   </div>
                   {!questionList.length && (
                     <div className="math-all-correct">
@@ -1738,12 +1838,12 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
             </form>
             {cardResult && (
               <div
-                className={`math-card-result ${cardResult.correct ? 'correct' : 'incorrect'}`}
+                className={`math-card-result ${cardResult.correct && !cardExpired ? 'correct' : 'incorrect'}`}
                 role="status"
               >
-                {cardResult.correct ? <Check size={20} /> : <CircleAlert size={20} />}
+                {cardResult.correct && !cardExpired ? <Check size={20} /> : <CircleAlert size={20} />}
                 <div>
-                  <strong>
+                  <strong className={styles.badge}>
                     {cardExpired
                       ? t('本轮超时，成绩不计入榜单', 'Time expired; this result is not ranked')
                       : cardResult.correct
@@ -1928,10 +2028,10 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
                     <span>{displayExpression(item.question.expression)} = ?</span>
                   </label>
                   <p>
-                    {t(
-                      '累计待订正 ' + item.misses + ' 次 · ' + (item.resolved ? '已掌握' : '待订正'),
-                      item.misses + ' misses · ' + (item.resolved ? 'mastered' : 'to review'),
-                    )}
+                    {t('累计待订正 ' + item.misses + ' 次', item.misses + ' misses')}
+                    <b className={styles.badge} data-resolved={item.resolved}>
+                      {item.resolved ? t('已掌握', 'Mastered') : t('待订正', 'Review')}
+                    </b>
                     <span>
                       {new Date(item.lastSeen).toLocaleDateString(language === 'zh' ? 'zh-CN' : 'en-GB')}
                     </span>

@@ -6,7 +6,6 @@ import {
   Check,
   CircleAlert,
   FilePenLine,
-  ImageOff,
   ListChecks,
   LoaderCircle,
   RotateCcw,
@@ -60,6 +59,7 @@ export default function MathOCRPanel({ language }: { language: Language }) {
   const [localProgress, setLocalProgress] = useState<OCRProgress | null>(null);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [input, setInput] = useState('');
+  const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [accessCode, setAccessCode] = useState('');
   const [recognitionError, setRecognitionError] = useState('');
@@ -417,7 +417,7 @@ export default function MathOCRPanel({ language }: { language: Language }) {
           </span>
           <div>
             <h2>{t('拍照识别与批改', 'Photo recognition & grading')}</h2>
-            <p>{t('从纸面练习到可核验的结果', 'From paper exercises to verifiable results')}</p>
+            <p>{t('选择图片 → 识别 → 核对算式 → 批改', 'Choose an image → Recognize → Review → Grade')}</p>
           </div>
         </div>
         <div className="math-ocr-modes" aria-label={t('识别方式', 'Recognition mode')}>
@@ -445,7 +445,6 @@ export default function MathOCRPanel({ language }: { language: Language }) {
           </button>
         </div>
         <div className="math-ocr-placeholder">
-          {canRecognize ? <ScanLine size={39} strokeWidth={1.3} /> : <ImageOff size={39} strokeWidth={1.3} />}
           <span>
             {mode === 'local'
               ? t('图片留在本机', 'Images stay on this device')
@@ -463,20 +462,67 @@ export default function MathOCRPanel({ language }: { language: Language }) {
                 )}
           </p>
         </div>
-        <div className="math-ocr-status" role="status">
-          {checking ? <LoaderCircle className="math-spin" size={16} /> : <CircleAlert size={16} />}
+        <div className="math-ocr-status" role="status" data-ready={canRecognize}>
+          {checking ? (
+            <LoaderCircle className="math-spin" size={16} />
+          ) : canRecognize ? (
+            <Check size={16} />
+          ) : (
+            <CircleAlert size={16} />
+          )}
           <p>{mode === 'local' ? localMessage : serviceMessage}</p>
         </div>
         <form className="math-ocr-upload" onSubmit={mode === 'local' ? recognizeLocally : recognize}>
-          <label htmlFor={`${inputId}-image`}>{t('选择练习图片', 'Choose an exercise image')}</label>
-          <input
-            id={`${inputId}-image`}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(event) => chooseImage(event.target.files?.[0])}
-            disabled={!!busy}
-          />
-          <p>{file ? file.name : t('PNG / JPEG / WebP，最大 4 MiB', 'PNG / JPEG / WebP, up to 4 MiB')}</p>
+          <div
+            className="math-ocr-drop"
+            data-state={
+              busy === 'recognize' ? 'reading' : dragging ? 'dragging' : file ? 'selected' : 'empty'
+            }
+            onDragOver={(event) => {
+              if (!event.dataTransfer.types.includes('Files')) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = busy ? 'none' : 'copy';
+              if (!busy) setDragging(true);
+            }}
+            onDragLeave={(event) => {
+              if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)))
+                setDragging(false);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              if (busy) return;
+              if (event.dataTransfer.files.length > 1) {
+                setRecognitionError(t('请每次选择一张练习图片。', 'Choose one exercise image at a time.'));
+                return;
+              }
+              chooseImage(event.dataTransfer.files[0]);
+            }}
+          >
+            <label htmlFor={inputId + '-image'}>
+              <Upload size={18} />
+              {t('选择练习图片', 'Choose an exercise image')}
+            </label>
+            <input
+              id={inputId + '-image'}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              aria-describedby={inputId + '-image-help'}
+              disabled={!!busy}
+              onChange={(event) => {
+                chooseImage(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+            />
+            <p role="status" id={inputId + '-image-help'}>
+              {file
+                ? file.name
+                : t(
+                    '或拖入一张 PNG / JPEG / WebP 图片，最大 4 MiB',
+                    'Or drop a PNG, JPEG or WebP image, up to 4 MiB',
+                  )}
+            </p>
+          </div>
           {mode === 'cloud' && (
             <>
               <label htmlFor={`${inputId}-access`}>{t('识别访问码', 'Recognition access code')}</label>

@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { PlatformBoundary } from '../components/platform-safety';
+import '../components/universe-shell.css';
+import '../components/workspace-theme.css';
+import '../components/counter-workspace.css';
+import { PlatformBoundary, PreferencesProvider } from '../components/platform-safety';
 
 export const metadata: Metadata = {
   title: 'SE Lab · 工程实践空间',
@@ -13,7 +16,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="zh-CN">
       <body>
-        <PlatformBoundary>{children}</PlatformBoundary>
+        <PlatformBoundary>
+          <PreferencesProvider>{children}</PreferencesProvider>
+        </PlatformBoundary>
       </body>
     </html>
   );

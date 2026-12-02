@@ -3,7 +3,10 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { Report } from '../lib/code-count-service.mjs';
 import type { ProjectQualityReport, ReportComparison } from '@se-lab/core/quality';
 import { comparisonToCsv } from './counter-insights-export.mjs';
-import './counter-insights.css';
+import dynamic from 'next/dynamic';
+import styles from './counter-report.module.css';
+
+const ComparisonChart = dynamic(() => import('./counter-comparison-chart'), { ssr: false });
 type Props = {
   report: Report | null;
   uploads: { path: string; file: File }[];
@@ -107,8 +110,8 @@ export default function CounterInsights({ report, uploads, options }: Props) {
     }
   }
   return (
-    <section className="counter-insights" aria-label="代码质量与版本对比">
-      <section className="panel">
+    <section className={`counter-insights ${styles.insights} tabular-nums`} aria-label="代码质量与版本对比">
+      <section className="min-w-0">
         <h2>从规模，进一步观察质量</h2>
         <p>
           教学用启发式指标：文件级复杂度估计不是完整 McCabe
@@ -155,10 +158,10 @@ export default function CounterInsights({ report, uploads, options }: Props) {
           </>
         )}
       </section>
-      <section className="panel">
+      <section className="min-w-0">
         <h2>比较两次项目统计</h2>
         <p>导入两份本站 JSON 报告，比较规模和文件变化。等行数修改与文件重命名不能由行数报告识别。</p>
-        <div className="counter-compare-inputs">
+        <div className={styles.inputs}>
           <label>
             基准报告
             <input type="file" accept=".json,application/json" onChange={(e) => void load(e, 'before')} />
@@ -168,7 +171,7 @@ export default function CounterInsights({ report, uploads, options }: Props) {
             <input type="file" accept=".json,application/json" onChange={(e) => void load(e, 'after')} />
           </label>
         </div>
-        <div className="counter-insights-actions">
+        <div className="flex flex-wrap gap-3">
           <button
             className="button secondary"
             disabled={!report}
@@ -204,7 +207,7 @@ export default function CounterInsights({ report, uploads, options }: Props) {
               {comparison.files.removed.length} · 规模变化 {comparison.files.changed.length} · 行数相同{' '}
               {comparison.files.unchanged}
             </p>
-            <div className="counter-insights-actions">
+            <div className="flex flex-wrap gap-3">
               <button
                 className="button secondary"
                 onClick={() =>
@@ -222,6 +225,7 @@ export default function CounterInsights({ report, uploads, options }: Props) {
                 导出差异 CSV
               </button>
             </div>
+            <ComparisonChart comparison={comparison} />
             <ul>
               {comparison.languages.map((item) => (
                 <li key={item.language}>

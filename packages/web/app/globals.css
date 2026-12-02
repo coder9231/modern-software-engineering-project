@@ -1,20 +1,100 @@
 @import 'tailwindcss';
 
+/* Runtime roles inherit into portals and can be overridden together for contrast. */
 :root {
-  --background: #f7f9f8;
-  --foreground: #243b35;
-  --green: #217c65;
-  --green-dark: #175c4c;
-  --green-soft: #edf5f1;
-  --muted: #85928d;
-  --border: #e6ece8;
+  --surface-canvas: #131018;
+  --surface-panel: #1b1622;
+  --surface-elevated: #241d2d;
+  --surface-input: #17121e;
+  --border-subtle: rgba(210, 177, 237, 0.12);
+  --border-strong: rgba(210, 177, 237, 0.24);
+  --text-primary: #f2e8f2;
+  --text-muted: #c5b4ce;
+  --text-dim: #a897b4;
+  --text-on-accent: #291b24;
+  --accent-primary: #ffc29d;
+  --accent-primary-hover: #ffd2b6;
+  --accent-secondary: #d2b1ed;
+  --status-success: #b3dec6;
+  --status-danger: #f2aebf;
+  --status-warning: #f2cea0;
+  --chart-rose: #e5a5c4;
+  --chart-blue: #a5bcdf;
+  --chart-sage: #adc9bc;
+  --chart-gold: #e5cc98;
+  --chart-blank: #65506e;
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-input: var(--surface-input);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-text-dim: var(--text-dim);
+  --color-text-on-accent: var(--text-on-accent);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-primary-hover: var(--accent-primary-hover);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-status-success: var(--status-success);
+  --color-status-danger: var(--status-danger);
+  --color-status-warning: var(--status-warning);
+  --color-chart-rose: var(--chart-rose);
+  --color-chart-blue: var(--chart-blue);
+  --color-chart-sage: var(--chart-sage);
+  --color-chart-gold: var(--chart-gold);
+  --color-chart-blank: var(--chart-blank);
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--surface-panel);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--surface-elevated);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--accent-primary);
+  --color-primary-foreground: var(--text-on-accent);
+  --color-secondary: var(--surface-elevated);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--surface-elevated);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--surface-elevated);
+  --color-accent-foreground: var(--accent-secondary);
+  --color-destructive: var(--status-danger);
+  --color-input: var(--border-strong);
+  --color-border: var(--border-subtle);
+  --color-ring: var(--accent-secondary);
+  --color-sidebar: var(--surface-panel);
+  --color-sidebar-foreground: var(--text-primary);
+  --color-sidebar-primary: var(--accent-primary);
+  --color-sidebar-primary-foreground: var(--text-on-accent);
+  --color-sidebar-accent: var(--surface-elevated);
+  --color-sidebar-accent-foreground: var(--accent-secondary);
+  --color-sidebar-border: var(--border-subtle);
+  --color-sidebar-ring: var(--accent-secondary);
+  --color-chart-1: var(--accent-secondary);
+  --color-chart-2: var(--chart-rose);
+  --color-chart-3: var(--chart-blue);
+  --color-chart-4: var(--chart-sage);
+  --color-chart-5: var(--chart-gold);
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
 }
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+
+@media screen {
+  html[data-contrast='high'] {
+    --surface-canvas: #100c14;
+    --surface-panel: #18111e;
+    --surface-elevated: #211727;
+    --surface-input: #0e0a12;
+    --border-subtle: #977ca7;
+    --border-strong: #cfb6dc;
+    --text-primary: #fff;
+    --text-muted: #eedff5;
+    --text-dim: #d3bddf;
+  }
 }
 * {
   box-sizing: border-box;
@@ -25,8 +105,8 @@ html {
 }
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--surface-canvas);
+  color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
@@ -64,7 +144,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #87c3ac;
+  outline: 3px solid var(--accent-secondary);
   outline-offset: 3px;
 }
 button:disabled {
@@ -85,16 +165,16 @@ svg {
   flex-shrink: 0;
 }
 ::selection {
-  background: #d4ebe1;
-  color: #134e40;
+  background: var(--accent-secondary);
+  color: var(--surface-canvas);
 }
 .app-shell {
   min-height: 100vh;
 }
 .sidebar {
   width: 228px;
-  background: #fff;
-  border-right: 1px solid var(--border);
+  background: var(--surface-panel);
+  border-right: 1px solid var(--border-subtle);
   position: fixed;
   inset: 0 auto 0 0;
   display: flex;
@@ -115,7 +195,7 @@ svg {
   width: 41px;
   height: 43px;
   color: #fff;
-  background: var(--green);
+  background: var(--accent-secondary);
   border-radius: 12px 12px 12px 3px;
   display: grid;
   place-items: center;
@@ -175,7 +255,7 @@ svg {
 }
 .nav-item:hover {
   background: #f6f8f7;
-  color: var(--green);
+  color: var(--accent-secondary);
 }
 .nav-item.active {
   background: #eaf4ee;
@@ -188,7 +268,7 @@ svg {
   height: 18px;
   border-radius: 3px;
   position: absolute;
-  background: var(--green);
+  background: var(--accent-primary);
   left: 0;
   top: 50%;
   transform: translateY(-50%);
@@ -251,18 +331,6 @@ svg {
   font-size: 10px;
   padding: 14px 0 0;
 }
-.sidebar-repo {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 23px 14px 25px;
-  font-size: 11px;
-  color: #7b8981;
-}
-.sidebar-repo svg:last-child {
-  margin-left: auto;
-  color: #a0aba5;
-}
 .sidebar-footer {
   display: flex;
   align-items: center;
@@ -301,8 +369,8 @@ svg {
 }
 .topbar {
   height: 68px;
-  background: #fff;
-  border-bottom: 1px solid var(--border);
+  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -460,13 +528,13 @@ h1 {
 }
 .primary {
   color: #fff;
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
   box-shadow: 0 2px 2px #123a2510;
 }
 .primary:hover:not(:disabled) {
-  background: var(--green-dark);
-  border-color: var(--green-dark);
+  background: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
 }
 .primary:disabled {
   background: #5c9884;
@@ -507,8 +575,8 @@ h1 {
   color: #9eaaa1;
 }
 .panel {
-  background: #fff;
-  border: 1px solid var(--border);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
   border-radius: 9px;
 }
 .tool-workbench {
@@ -658,7 +726,7 @@ select {
   cursor: pointer;
 }
 input[type='checkbox'] {
-  accent-color: var(--green);
+  accent-color: var(--accent-primary);
   width: 13px;
   height: 13px;
   margin: 2px 0 0;
@@ -897,8 +965,8 @@ input[type='checkbox'] {
   gap: 15px;
 }
 .metric-card {
-  background: #fff;
-  border: 1px solid var(--border);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
   padding: 18px 18px 15px;
 }
@@ -1514,7 +1582,7 @@ tbody tr:hover {
   display: none;
 }
 .tiny-note {
-  color: var(--work-dim, #a6b097) !important;
+  color: var(--text-dim) !important;
   font-size: 9px !important;
   line-height: 1.8 !important;
 }
@@ -1784,7 +1852,7 @@ tbody tr:hover {
   width: 87px;
   height: 87px;
   color: #fff;
-  background: var(--green);
+  background: var(--accent-secondary);
   flex-shrink: 0;
 }
 .about-card h2 {
@@ -1845,7 +1913,7 @@ tbody tr:hover {
 .rules-panel li,
 .recent-empty,
 .tiny-note {
-  color: var(--work-dim, #87948b) !important;
+  color: var(--text-dim) !important;
 }
 .metric-top,
 .metric-value small,
@@ -2093,10 +2161,6 @@ th {
   }
   .sidebar-project button {
     gap: 10px;
-  }
-  .sidebar-repo {
-    margin-left: 8px;
-    margin-right: 8px;
   }
   .topbar {
     padding: 0 23px;

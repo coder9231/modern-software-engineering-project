@@ -1,5 +1,6 @@
+import { fileURLToPath } from 'node:url';
 import vinext from 'vinext';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import hostingConfig from './.openai/hosting.json';
 import { readExecutionProfile } from './scripts/execution-profile.mjs';
 import { sites } from './build/sites-vite-plugin';
@@ -57,6 +58,20 @@ export default defineConfig(async ({ command }) => {
     },
     plugins: [
       vinext(),
+      {
+        name: 'preserve-app-navigation-exports',
+        apply: 'build',
+        applyToEnvironment: (environment) => environment.name === 'client',
+        buildStart() {
+          // vinext's Link reads named exports from this module after a dynamic import.
+          this.emitFile({
+            type: 'chunk',
+            id: fileURLToPath(import.meta.resolve('vinext/shims/navigation')),
+            name: 'app-navigation',
+            preserveSignature: 'strict',
+          });
+        },
+      } satisfies Plugin,
       sites({ mockAuth: !managedLinux }),
       connectorPreview(),
       cloudflare({

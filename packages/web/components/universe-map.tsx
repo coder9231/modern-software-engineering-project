@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
-  ArrowRight,
   ArrowUpRight,
   BookOpen,
   Calculator,
@@ -13,16 +12,17 @@ import {
   RotateCcw,
   UserRound,
 } from 'lucide-react';
+import Link from 'next/link';
+import type { WorkspaceId as Destination } from '../lib/workspace-navigation';
+import { usePlatformPreferences } from './platform-safety';
 import SpatialScene from './spatial-scene';
 import './universe-map.css';
 
-type Destination = 'counter' | 'math' | 'practice' | 'profile' | 'about';
 const DESTINATIONS = [
   {
     id: 'counter' as Destination,
     title: '代码统计',
     english: 'CODE METRICS',
-    description: '把源码变成清楚的数据。查看代码、注释与空白行，探索语言分布，导出项目报告。',
     short: '读懂每一行代码',
     icon: Code2,
     color: '#ffb390',
@@ -31,7 +31,6 @@ const DESTINATIONS = [
     id: 'math' as Destination,
     title: '四则运算',
     english: 'MATH LAB',
-    description: '定制属于你的练习。出题、作答与精确批改，在同一个工作台探索 24 点挑战。',
     short: '让思考自由生长',
     icon: Calculator,
     color: '#d5b0fc',
@@ -40,7 +39,6 @@ const DESTINATIONS = [
     id: 'practice' as Destination,
     title: '工程实践',
     english: 'BUILD JOURNAL',
-    description: '从需求到可运行的软件。把设计选择、复用与验证，写进每一次迭代。',
     short: '记录构建的过程',
     icon: BookOpen,
     color: '#bdb7ef',
@@ -49,7 +47,6 @@ const DESTINATIONS = [
     id: 'profile' as Destination,
     title: '个人主页',
     english: 'THE CREATOR',
-    description: '认识作品背后的创作者。这里展示个人介绍、项目作品与持续积累的学习记录。',
     short: '认识作品与创作者',
     icon: UserRound,
     color: '#e6aaca',
@@ -58,7 +55,6 @@ const DESTINATIONS = [
     id: 'about' as Destination,
     title: '关于项目',
     english: 'PROJECT NOTES',
-    description: '一个持续生长的课程项目。了解项目背景、已经完成的功能与开源协作方式。',
     short: '了解这个工作空间',
     icon: Info,
     color: '#c5bfd7',
@@ -69,9 +65,11 @@ const motionStorageKey = 'se-lab-spatial-motion-v1';
 export default function UniverseMap({
   onNavigate,
   introActive = false,
+  lastArea,
 }: {
   onNavigate: (destination: Destination) => void;
   introActive?: boolean;
+  lastArea: { id: Destination; label: string } | null;
 }) {
   const [highlighted, setHighlighted] = useState<Destination>('counter');
   const [travelling, setTravelling] = useState<Destination | null>(null);
@@ -82,8 +80,8 @@ export default function UniverseMap({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef(false);
   const destination = DESTINATIONS.find((item) => item.id === highlighted) ?? DESTINATIONS[0];
-  const DestinationIcon = destination.icon;
-  const motionOff = reducedMotion || !animationEnabled;
+  const { still } = usePlatformPreferences();
+  const motionOff = still || reducedMotion || !animationEnabled;
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -170,6 +168,12 @@ export default function UniverseMap({
               <br />
               展开你的下一次创造。
             </p>
+            {lastArea && (
+              <Link className="workspace-resume" href={'/' + lastArea.id}>
+                继续上次：{lastArea.label}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            )}
           </header>
           <div className="space-hub-scene" aria-hidden="true">
             {!introActive && (
@@ -257,25 +261,6 @@ export default function UniverseMap({
             </button>
           ))}
         </nav>
-        <div className="space-hub-readout" aria-live="polite" aria-atomic="true">
-          <div className="space-hub-readout-symbol">
-            <DestinationIcon size={21} strokeWidth={1.5} />
-          </div>
-          <div>
-            <p>{destination.english}</p>
-            <h2>{destination.title}</h2>
-          </div>
-          <p className="space-hub-description">{destination.description}</p>
-          <button
-            type="button"
-            onClick={() => navigate(highlighted)}
-            disabled={travelling !== null}
-            aria-label={`打开${destination.title}`}
-          >
-            打开工作台
-            <ArrowRight size={17} />
-          </button>
-        </div>
       </div>
       <span className="space-hub-status" role="status">
         {travelling ? `正在打开${DESTINATIONS.find((item) => item.id === travelling)?.title}` : ''}

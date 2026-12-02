@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { CLASSROOM_LIMITS, unpackClassroomZip } from '../lib/classroom-archive.mjs';
+import styles from './counter-report.module.css';
 import { safeCsvCell } from './counter-insights-export.mjs';
 type Row = {
   name: string;
@@ -135,7 +136,7 @@ export default function CounterClassroom() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return (
-    <section className="panel counter-classroom" aria-label="班级批量统计">
+    <section className={`panel counter-classroom ${styles.classroom} tabular-nums`} aria-label="班级批量统计">
       <h2>班级作业汇总</h2>
       <p>
         每个学生一份 ZIP，一次最多 20 份。每份压缩包最多 4 MiB、展开 8 MiB、200

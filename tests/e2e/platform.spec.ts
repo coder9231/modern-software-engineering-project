@@ -37,8 +37,9 @@ async function expectMobileTouchTargets(page: Page) {
 
 test('upload code and use learning tools on desktop and mobile', async ({ page }, testInfo) => {
   const size = testInfo.project.name === 'chromium' ? 'desktop' : testInfo.project.name;
-  await page.goto('/#counter');
+  await page.goto('/counter');
   await expect(page.getByText('工作空间已就绪', { exact: true })).toBeAttached({ timeout: 30000 });
+  await expect(page.locator('.space-shell')).toHaveCSS('background-color', 'rgb(241, 246, 255)');
   const settings = page.locator('.platform-preferences summary');
   const bounds = await settings.boundingBox();
   const topbar = await page.locator('.topbar').boundingBox();
@@ -48,17 +49,18 @@ test('upload code and use learning tools on desktop and mobile', async ({ page }
   await settings.press('Enter');
   await page.getByRole('button', { name: '高对比度：关', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
-  await expect(page.locator('.space-shell')).toHaveCSS('background-color', 'rgb(16, 12, 20)');
+  await expect(page.locator('.space-shell')).toHaveCSS('background-color', 'rgb(244, 248, 255)');
   const motionButton = page.getByRole('button', { name: /^静态画面/ });
   if ((await motionButton.getAttribute('aria-pressed')) === 'true') await motionButton.click();
   await motionButton.click();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'still');
+  await expect(page.locator('.upload-symbol')).toHaveCSS('animation-name', 'none');
   await mkdir('reports', { recursive: true });
   await capture(page, `reports/upgrade-preferences-${size}.png`);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'still');
-  await page.getByRole('button', { name: '返回空间', exact: true }).first().click();
+  await page.getByRole('link', { name: '返回空间', exact: true }).first().click();
   await expect(page.locator('.spatial-scene__ring-turn')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('.spatial-scene__signal').first()).toHaveCSS('display', 'none');
   await settings.click();
@@ -97,7 +99,7 @@ test('upload code and use learning tools on desktop and mobile', async ({ page }
   await capture(page, `reports/upgrade-counter-${size}.png`);
   if (await page.getByRole('button', { name: '打开导航', exact: true }).isVisible())
     await page.getByRole('button', { name: '打开导航', exact: true }).click();
-  await page.getByRole('button', { name: '四则运算 MATH LAB', exact: true }).click();
+  await page.getByRole('link', { name: '四则运算 MATH LAB', exact: true }).click();
   await page.getByLabel('题目数量', { exact: true }).fill('3');
   const generation = page.waitForResponse((response) => response.url().endsWith('/api/math/generate'));
   await page.getByRole('button', { name: '生成练习', exact: true }).click();
@@ -119,7 +121,8 @@ test('upload code and use learning tools on desktop and mobile', async ({ page }
 });
 
 test('compare revisions and export a classroom batch', async ({ page }, testInfo) => {
-  await page.goto('/#counter');
+  await page.goto('/counter');
+  await expect(page.getByText('工作空间已就绪', { exact: true })).toBeAttached();
   const upload = page.getByLabel('选择代码文件', { exact: true });
   await upload.setInputFiles({
     name: 'lesson.go',
@@ -192,7 +195,7 @@ test('compare revisions and export a classroom batch', async ({ page }, testInfo
 
 test('system reduced motion disables the space animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#overview');
+  await page.goto('/');
   await expect(page.locator('.spatial-scene__ring-turn')).toHaveCSS('animation-name', 'none');
   await expectMobileTouchTargets(page);
   const animations = await page
@@ -206,7 +209,8 @@ test('system reduced motion disables the space animation', async ({ page }) => {
 });
 
 test('streaming worksheet completes and all pages can be graded', async ({ page }) => {
-  await page.goto('/#math');
+  await page.goto('/math');
+  await expect(page.locator('.workspace')).not.toHaveAttribute('inert', '');
   await page.getByLabel('题目数量', { exact: true }).fill('300');
   const stream = page.waitForResponse((response) => response.url().endsWith('/api/math/generate/stream'));
   await page.getByRole('button', { name: '生成练习', exact: true }).click();
@@ -227,7 +231,8 @@ test('streaming worksheet completes and all pages can be graded', async ({ page 
 
 test('local printed OCR requires review and grades the recognized image', async ({ page }, testInfo) => {
   test.setTimeout(120000);
-  await page.goto('/#math');
+  await page.goto('/math');
+  await expect(page.locator('.workspace')).not.toHaveAttribute('inert', '');
   await page.getByRole('button', { name: '拍照改卷', exact: true }).click();
   await expect(page.getByText('本机印刷体识别已就绪，无需密钥。', { exact: true })).toBeVisible();
   const dataURL = await page.evaluate(() => {

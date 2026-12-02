@@ -23,7 +23,7 @@ npm run dev
 
 打开 [http://localhost:5173](http://localhost:5173)。在首页或导航中选择“代码统计”或“四则运算”。开发模式首次编译与本机 OCR 初始化可能需要等待。
 
-本机服务运行时可直接进入：[创作空间](http://localhost:5173/#overview)、[代码统计](http://localhost:5173/#counter)、[四则运算](http://localhost:5173/#math)。这些入口在运行服务的电脑上生效；GitHub 仓库页用于查看与下载源码。
+启动本地服务后，可直接打开[创作空间](http://localhost:5173/)、[代码统计](http://localhost:5173/counter)、[四则运算](http://localhost:5173/math)和[工程实践](http://localhost:5173/practice)。
 
 ```powershell
 npm run build
@@ -69,6 +69,7 @@ npm start
 - [学生指南](docs/guides/student.md)：作答、错题重练、24 点与拍照改卷。
 - [开发者指南](docs/guides/developer.md)：工作区、命令、接口、质量门禁与容器运行。
 - [常见问题](docs/guides/faq.md)：存储、隐私、超时、OCR 与线上版本。
+- [代码统计界面更新](docs/counter-interface-refresh.md)：2026-11-04 的布局、交互与桌面/手机验收。
 - [架构说明](docs/architecture.md)：依赖关系、关键时序、数据边界与取舍。
 - [本轮优化状态](docs/upgrade-status.md)：路线图进度、复查命令与尚待验收的范围。
 - [贡献指南](CONTRIBUTING.md)、[团队协作](docs/team.md)：认领任务、评审与建议节奏。

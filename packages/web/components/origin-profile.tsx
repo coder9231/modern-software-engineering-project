@@ -1,15 +1,10 @@
-'use client';
-
+import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, BookOpen, Code2, GitBranch, Layers } from 'lucide-react';
 import './origin-profile.css';
 
 const repository = 'https://github.com/coder9231/modern-software-engineering-project';
 
-export default function OriginProfile({
-  onNavigate,
-}: {
-  onNavigate: (destination: 'counter' | 'math' | 'practice') => void;
-}) {
+export default function OriginProfile() {
   return (
     <div className="origin-profile">
       <section className="origin-hero">
@@ -59,7 +54,7 @@ export default function OriginProfile({
         <p>从想法走到可以亲手使用的功能。</p>
       </div>
       <div className="origin-works">
-        <button onClick={() => onNavigate('counter')} className="origin-work">
+        <Link href="/counter" className="origin-work">
           <span className="origin-work-symbol">
             <Code2 size={24} />
           </span>
@@ -70,8 +65,8 @@ export default function OriginProfile({
             进入代码统计
             <ArrowRight size={16} />
           </span>
-        </button>
-        <button onClick={() => onNavigate('math')} className="origin-work">
+        </Link>
+        <Link href="/math" className="origin-work">
           <span className="origin-work-symbol gold">
             <Layers size={24} />
           </span>
@@ -82,8 +77,8 @@ export default function OriginProfile({
             进入四则运算
             <ArrowRight size={16} />
           </span>
-        </button>
-        <button onClick={() => onNavigate('practice')} className="origin-work">
+        </Link>
+        <Link href="/practice" className="origin-work">
           <span className="origin-work-symbol violet">
             <BookOpen size={24} />
           </span>
@@ -94,7 +89,7 @@ export default function OriginProfile({
             查看工程实践
             <ArrowRight size={16} />
           </span>
-        </button>
+        </Link>
       </div>
       <section className="origin-journal">
         <div>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import './cinematic-intro.css';
 
 type CinematicIntroProps = {
+  still?: boolean;
   replayToken?: number;
   onActiveChange?: (active: boolean) => void;
 };
@@ -13,10 +14,15 @@ const duration = 4200;
 let seenInMemory = false;
 
 /** A spatial ring unfolds above the workspace. Closed dialogs never cover the SSR page. */
-export default function CinematicIntro({ replayToken = 0, onActiveChange }: CinematicIntroProps) {
+export default function CinematicIntro({
+  replayToken = 0,
+  still = false,
+  onActiveChange,
+}: CinematicIntroProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
   const stopRef = useRef<(() => void) | null>(null);
+  const lastReplay = useRef(0);
   const [staticCard, setStaticCard] = useState(false);
 
   useEffect(() => {
@@ -74,14 +80,15 @@ export default function CinematicIntro({ replayToken = 0, onActiveChange }: Cine
 
     // Defer until after hydration; no JavaScript and SSR both leave the page usable.
     frame = window.requestAnimationFrame(() => {
-      const replay = replayToken !== 0;
+      const replay = replayToken !== lastReplay.current;
+      lastReplay.current = replayToken;
       let seen = seenInMemory;
       try {
         seen ||= window.sessionStorage.getItem(storageKey) === 'seen';
       } catch {
         /* Memory is the storage fallback. */
       }
-      const skip = !replay && (seen || Boolean(window.location.hash) || motion.matches);
+      const skip = !replay && (seen || Boolean(window.location.hash) || still || motion.matches);
       seenInMemory = true;
       try {
         window.sessionStorage.setItem(storageKey, 'seen');
@@ -90,7 +97,7 @@ export default function CinematicIntro({ replayToken = 0, onActiveChange }: Cine
       }
       if (skip || document.visibilityState !== 'visible' || typeof dialog.showModal !== 'function') return;
 
-      setStaticCard(motion.matches);
+      setStaticCard(still || motion.matches);
       returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       previousOverflow = document.body.style.getPropertyValue('overflow');
       previousOverflowPriority = document.body.style.getPropertyPriority('overflow');
@@ -111,7 +118,7 @@ export default function CinematicIntro({ replayToken = 0, onActiveChange }: Cine
       skipRef.current?.focus({ preventScroll: true });
 
       const started = performance.now();
-      const runDuration = motion.matches ? 3200 : duration;
+      const runDuration = still || motion.matches ? 3200 : duration;
       const tick = (timestamp: number) => {
         if (finished) return;
         if (timestamp - started >= runDuration) finish();
@@ -124,7 +131,7 @@ export default function CinematicIntro({ replayToken = 0, onActiveChange }: Cine
       finish();
       if (stopRef.current === finish) stopRef.current = null;
     };
-  }, [replayToken, onActiveChange]);
+  }, [replayToken, still, onActiveChange]);
 
   return (
     <dialog

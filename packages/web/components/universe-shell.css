@@ -1,42 +1,39 @@
-body {
-  background: #17121c;
-}
 .space-shell {
   min-height: 100vh;
-  background: #17121c;
+  background: var(--surface-canvas);
 }
 .space-shell .sidebar {
-  background: #1b1522;
-  border-color: #3b2d48;
+  background: var(--surface-panel);
+  border-color: var(--border-subtle);
 }
 .space-shell .sidebar .brand-mark {
   background: transparent;
-  border: 1px solid #8e6bab;
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
-  color: #d8c4ec;
+  color: var(--accent-secondary);
 }
 .space-shell .sidebar .brand strong {
-  color: #eff5f5;
+  color: var(--text-primary);
 }
 .space-shell .sidebar .brand small {
-  color: #9fb4c2;
+  color: var(--text-muted);
 }
 .space-shell .workspace-label {
-  color: #a2b4c3;
+  color: var(--text-dim);
 }
 .space-shell .nav-item {
-  color: #b3c4cf;
+  color: var(--text-muted);
 }
 .space-shell .nav-item:hover {
-  background: #30223d;
-  color: #fff4ed;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
 }
 .space-shell .nav-item.active {
-  background: #372545;
-  color: #f2d1bf;
+  background: var(--surface-elevated);
+  color: var(--accent-primary);
 }
 .space-shell .nav-item.active::before {
-  background: #eab79d;
+  background: var(--accent-primary);
 }
 .space-shell .nav-item > span:not(.nav-badge) {
   display: flex;
@@ -45,60 +42,57 @@ body {
   gap: 5px;
 }
 .space-shell .nav-item small {
-  color: #8fa9b8;
+  color: var(--text-dim);
   font-size: 10px;
   font-weight: 400;
   letter-spacing: 0.8px;
 }
 .space-shell .nav-badge {
-  background: #4c3358;
-  color: #f0d3ea;
+  background: var(--surface-elevated);
+  color: var(--accent-secondary);
 }
 .space-shell .sidebar-project {
-  background: #241b2e;
-  border-color: #493357;
+  background: var(--surface-panel);
+  border-color: var(--border-subtle);
 }
 .space-shell .sidebar-project p {
-  color: #d1e1e4;
+  color: var(--text-primary);
 }
 .space-shell .sidebar-project > span {
-  color: #a5b9c3;
+  color: var(--text-muted);
 }
 .space-shell .sidebar-project::after {
   display: none;
 }
 .space-shell .project-symbol,
 .space-shell .sidebar-project button {
-  color: #e0b8d7;
-}
-.space-shell .sidebar-repo {
-  color: #b5c7d2;
+  color: var(--accent-secondary);
 }
 .space-shell .sidebar-footer {
-  border-color: #2b3b4b;
-  color: #d6e2e6;
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
 }
 .space-shell .sidebar-footer small {
-  color: #a0b5c0;
+  color: var(--text-dim);
 }
 .space-shell .avatar {
-  background: #2b4944;
-  color: #c2e7d6;
+  background: var(--surface-elevated);
+  color: var(--accent-secondary);
 }
 .space-shell .topbar {
-  background: #1b1522eb;
-  border-color: #3b2d48;
-  color: #ddd0e6;
+  background: color-mix(in srgb, var(--surface-panel) 92%, transparent);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
 }
 .space-shell .breadcrumb,
 .space-shell .breadcrumb svg {
-  color: #a2bdca;
+  color: var(--text-muted);
 }
 .space-shell .breadcrumb strong {
-  color: #e0edf0;
+  color: var(--text-primary);
 }
 .space-shell .breadcrumb > button {
-  color: #b3d8d4;
+  color: var(--accent-secondary);
 }
 .space-shell .intro-replay-button {
   min-height: 40px;
@@ -115,21 +109,21 @@ body {
 }
 .space-shell .intro-replay-button:focus-visible,
 .universe-brand-link:focus-visible,
-.universe-top-nav :is(button, a):focus-visible,
-.planet-return:focus-visible {
-  outline: 2px solid #edc1aa;
+.planet-return:focus-visible,
+.universe-github-link:focus-visible {
+  outline: 2px solid var(--accent-secondary);
   outline-offset: 4px;
 }
 .space-shell .course-tag {
-  background: #18303e;
-  border-color: #365061;
-  color: #b5cbd5;
+  background: var(--surface-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
 }
 .space-shell .service-status {
-  color: #b3dbc9;
+  color: var(--status-success);
 }
 .space-shell .service-status i {
-  background: #a0e3c6;
+  background: var(--status-success);
   box-shadow: 0 0 0 3px #24463b55;
 }
 .space-shell .topbar-end {
@@ -139,7 +133,7 @@ body {
   margin: 26px auto 0;
   width: calc(100% - 44px);
   max-width: 1400px;
-  background: #f7f9f8;
+  background: var(--surface-canvas);
   border-radius: 18px 18px 0 0;
   padding: 28px 30px 0;
   min-height: calc(100vh - 94px);
@@ -150,9 +144,9 @@ body {
   gap: 15px;
   margin: -4px 0 27px;
   padding: 15px 17px;
-  border: 1px solid #d9e5df;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface-panel);
   box-shadow: 0 3px 12px #23473503;
 }
 .planet-arrival > .se-planet {
@@ -166,9 +160,9 @@ body {
   width: 39px;
   height: 39px;
   flex: 0 0 39px;
-  color: #805f96;
-  background: #f3edf7;
-  border: 1px solid #e6d9ed;
+  color: var(--accent-secondary);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
   border-radius: 9px;
 }
 .planet-arrival > div {
@@ -179,12 +173,12 @@ body {
   min-width: 0;
 }
 .planet-arrival strong {
-  color: #355f52;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 550;
 }
 .planet-arrival span {
-  color: #718b82;
+  color: var(--text-muted);
   font:
     10px ui-monospace,
     monospace;
@@ -195,17 +189,17 @@ body {
   align-items: center;
   gap: 7px;
   min-height: 38px;
-  border: 1px solid #c2d9cc;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 9px 12px;
-  color: #366d58;
-  background: #f6faf7;
+  color: var(--accent-secondary);
+  background: var(--surface-elevated);
   font-size: 12px;
   white-space: nowrap;
 }
 .planet-return:hover {
-  background: #edf5ef;
-  border-color: #9abda8;
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
 }
 .space-shell.is-universe .sidebar {
   display: none;
@@ -244,31 +238,6 @@ body {
   color: #abc0cd;
   font: 11px var(--font-sans);
   letter-spacing: 1.3px;
-}
-.universe-top-nav {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 27px;
-}
-.universe-top-nav :is(button, a) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: #b2c7d3;
-  font-size: 13px;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.2s;
-}
-.universe-top-nav :is(button, a):hover {
-  color: #d0f2e3;
 }
 .space-shell.is-universe .service-status,
 .space-shell.is-universe .course-tag {
@@ -309,7 +278,7 @@ body {
 /* The spatial homepage occupies the full canvas; tool workspaces keep their
    established side navigation. Their shared materials live in workspace-theme. */
 .space-shell.is-universe.is-spatial {
-  background: #17121c;
+  background: var(--surface-canvas);
 }
 .space-shell.is-universe.is-spatial .sidebar {
   display: none;
@@ -338,22 +307,21 @@ body {
   color: #bbacc6;
   border-color: #68516f;
 }
-.space-shell.is-universe.is-spatial .universe-top-nav {
-  position: static;
-  left: auto;
-  right: auto;
-  transform: none;
-  margin-left: auto;
-  gap: 25px;
-}
-.space-shell.is-universe.is-spatial .universe-top-nav :is(button, a) {
-  color: #c5b4cf;
-}
-.space-shell.is-universe.is-spatial .universe-top-nav :is(button, a):hover {
-  color: #ffd8ba;
-}
 .space-shell.is-universe.is-spatial .topbar-end {
-  gap: 0;
+  gap: 6px;
+}
+.universe-github-link {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+.universe-github-link:hover {
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
 }
 .space-shell.is-universe.is-spatial .workspace {
   margin: 0;
@@ -366,7 +334,7 @@ body {
 }
 .space-shell.is-universe.is-spatial .workspace-footer {
   padding: 21px clamp(24px, 4.2vw, 70px);
-  background: #17121c;
+  background: var(--surface-canvas);
   border-color: #b99dc21c;
   color: #b0a0bd !important;
 }
@@ -382,23 +350,11 @@ body {
     width: 100%;
     padding: 0;
   }
-  .universe-top-nav {
-    gap: 18px;
-    left: auto;
-    right: 165px;
-    transform: none;
-  }
-  .universe-top-nav :is(button, a) {
-    font-size: 12px;
-  }
   .universe-brand-link small {
     display: none;
   }
 }
 @media (max-width: 680px) {
-  .universe-top-nav {
-    display: none;
-  }
   .space-shell.is-universe .topbar {
     height: 64px;
     padding-inline: 23px;
@@ -427,9 +383,6 @@ body {
   .space-shell.is-universe.is-spatial .topbar {
     height: 64px;
     padding-inline: 22px;
-  }
-  .space-shell.is-universe.is-spatial .universe-top-nav {
-    display: none;
   }
   .space-shell.is-universe.is-spatial .workspace {
     min-height: calc(100svh - 64px);
