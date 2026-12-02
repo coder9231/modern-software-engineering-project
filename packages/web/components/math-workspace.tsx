@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   ArrowRight,
   BookOpen,
+  ChartColumn,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -25,6 +26,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import MathStatistics from './math-statistics';
+import './math-statistics.css';
 import MathOCRPanel from './math-ocr-panel';
 import MathStepExplanation from './math-step-explanation';
 import MathWindow from './math-window';
@@ -104,7 +107,7 @@ type Attempt = {
   seed: string;
   options: Options;
 };
-type Section = 'practice' | 'history' | 'mistakes' | '24' | 'ocr';
+type Section = 'practice' | 'history' | 'mistakes' | '24' | 'ocr' | 'statistics';
 type Evaluation = CalculationExplanation;
 const initialOptions: Options = {
   count: 20,
@@ -685,6 +688,7 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
 
   const tabs = [
     { id: 'practice' as Section, label: t('出题与练习', 'Generate & practice'), icon: ListChecks },
+    { id: 'statistics' as Section, label: t('数据统计练习', 'Statistics practice'), icon: ChartColumn },
     { id: 'mistakes' as Section, label: t('错题本', 'Review book'), icon: BookOpen },
     { id: 'history' as Section, label: t('练习记录', 'History'), icon: History },
     { id: '24' as Section, label: t('24 点挑战', '24 challenge'), icon: Shuffle },
@@ -1771,6 +1775,9 @@ export default function MathWorkspace({ active = true }: { active?: boolean }) {
         </section>
       )}
 
+      <div hidden={section !== 'statistics'}>
+        <MathStatistics language={language} />
+      </div>
       {section === 'ocr' && <MathOCRPanel language={language} />}
       <MathWindow
         open={active && section === 'practice' && !!worksheet && workspaceWindow !== null}

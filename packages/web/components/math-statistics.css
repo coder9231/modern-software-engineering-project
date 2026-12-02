@@ -1,0 +1,30 @@
+.math-statistics {
+  display: grid;
+  gap: 1rem;
+}
+.math-statistics .math-panel-title,
+.math-statistics .math-field {
+  margin: 0;
+}
+.math-statistics details form {
+  margin-top: 0.75rem;
+}
+.math-statistics summary {
+  cursor: pointer;
+}
+.math-statistics #stats-values {
+  font-size: 1.35rem;
+  line-height: 1.7;
+}
+.math-statistics .stats-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.math-statistics ol {
+  padding-inline-start: 1.5rem;
+}
+.math-statistics li {
+  margin-block: 0.7rem;
+}
