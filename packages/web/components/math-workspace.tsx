@@ -21,13 +21,14 @@ import {
   Play,
   Printer,
   RotateCcw,
+  Scale,
   Settings2,
   Shuffle,
   Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
-import './math-statistics.css';
+import MathNumberComparison from './math-number-comparison';
 import MathStatistics from './math-statistics';
 import MathOCRPanel from './math-ocr-panel';
 import MathStepExplanation from './math-step-explanation';
@@ -108,7 +109,7 @@ type Attempt = {
   seed: string;
   options: Options;
 };
-type Section = 'practice' | 'history' | 'mistakes' | '24' | 'ocr' | 'statistics';
+type Section = 'practice' | 'history' | 'mistakes' | '24' | 'ocr' | 'statistics' | 'comparison';
 type Evaluation = CalculationExplanation;
 const initialOptions: Options = {
   count: 20,
@@ -835,7 +836,8 @@ export default function MathWorkspace() {
 
   const tabs = [
     { id: 'practice' as Section, label: t('出题与练习', 'Generate & practice'), icon: ListChecks },
-    { id: 'statistics' as Section, label: t('数据统计练习', 'Statistics practice'), icon: ChartColumn },
+    { id: 'statistics' as Section, label: t('平均数练习', 'Mean practice'), icon: ChartColumn },
+    { id: 'comparison' as Section, label: t('比较大小', 'Compare numbers'), icon: Scale },
     { id: 'mistakes' as Section, label: t('错题本', 'Review book'), icon: BookOpen },
     { id: 'history' as Section, label: t('练习记录', 'History'), icon: History },
     { id: '24' as Section, label: t('24 点挑战', '24 challenge'), icon: Shuffle },
@@ -2185,6 +2187,9 @@ export default function MathWorkspace() {
 
       <div hidden={section !== 'statistics'}>
         <MathStatistics language={language} />
+      </div>
+      <div hidden={section !== 'comparison'}>
+        <MathNumberComparison language={language} />
       </div>
       {section === 'ocr' && <MathOCRPanel language={language} />}
       {evaluation && (

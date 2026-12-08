@@ -16,15 +16,9 @@
   font-size: 1.35rem;
   line-height: 1.7;
 }
-.math-statistics .stats-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 1rem;
-  margin-bottom: 1rem;
+.math-statistics #stats-mean {
+  max-width: 20rem;
 }
-.math-statistics ol {
-  padding-inline-start: 1.5rem;
-}
-.math-statistics li {
-  margin-block: 0.7rem;
+.math-statistics #stats-mean-help {
+  color: var(--text-muted);
 }
