@@ -24,7 +24,7 @@ export default function AboutPage() {
           </p>
           <p>
             当前网站提供项目代码统计与报告导出，以及可定制的四则运算练习、答案核验、计时、浏览器历史、打印与
-            24 点游戏。个人主页的真实资料与成果内容将随课程进度继续完善。
+            24 点游戏。个人主页介绍两位小组成员，也可直接进入课程作品。
           </p>
           <a className="button primary" href={repo} target="_blank" rel="noreferrer">
             <Github size={17} />
